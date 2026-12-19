@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'product_list' %}"><span class="brand-mark">N</span><span>NOVA TECH</span></a>
+        <nav class="main-nav"><a href="{% url 'product_list' %}">Products</a><a href="{% url 'cart_detail' %}">Cart</a><a href="{% url 'order_history' %}">My orders</a></nav>
+        <div class="account-links">
+            <span class="account-name">{{ user.username }}</span>
+            <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="account-button" type="submit">Sign out</button></form>
+        </div>
+    </header>
+    {% include "partials/toasts.html" %}
+    <main>
+        <section class="checkout-shell">
+            <div class="checkout-title">
+                <p class="eyebrow">Almost yours</p>
+                <h1>Checkout</h1>
+                <p>Enter your delivery details to place your order.</p>
+            </div>
+            <div class="checkout-layout">
+                <form method="post" class="product-form checkout-form">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    {% for field in form %}
+                        <div class="form-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <p class="payment-note">Online payment is not set up yet. Placing this order will not charge you.</p>
+                    <button class="primary-button" type="submit">Place order</button>
+                </form>
+                <aside class="checkout-summary">
+                    <h2>Order summary</h2>
+                    {% for item in items %}
+                        <div class="summary-item">
+                            <span>{{ item.product.name }} <small>× {{ item.quantity }}</small></span>
+                            <strong>₦{{ item.subtotal|floatformat:"2g" }}</strong>
+                        </div>
+                    {% endfor %}
+                    <div class="summary-total"><span>Total</span><strong>₦{{ total|floatformat:"2g" }}</strong></div>
+                </aside>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

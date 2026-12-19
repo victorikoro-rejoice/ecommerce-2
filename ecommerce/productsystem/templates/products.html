@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Tech | Products</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'product_list' %}" aria-label="Nova Tech home">
+            <span class="brand-mark">N</span>
+            <span>NOVA TECH</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="active" href="{% url 'product_list' %}">Products</a>
+            <a href="{% url 'saved_items' %}">Saved items</a>
+            <a href="{% url 'product_create' %}">Add product</a>
+        </nav>
+        <a class="saved-mobile-link" href="{% url 'saved_items' %}">Saved</a>
+        <a class="cart-button" href="{% url 'cart_detail' %}" aria-label="Shopping cart">
+            <span class="cart-icon">Bag</span>
+            <span class="cart-count">{{ cart_count }}</span>
+        </a>
+        <div class="account-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">My orders</a>
+                <span class="account-name">{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="account-button" type="submit">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Sign in</a>
+                <a class="account-signup" href="{% url 'signup' %}">Sign up</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Curated technology</p>
+                <h1>Tools for your<br>next big idea.</h1>
+            </div>
+            <p class="hero-copy">
+                Premium devices selected for performance, comfort, and everyday productivity.
+            </p>
+        </section>
+
+        <section class="catalog" aria-labelledby="catalog-title">
+            <div class="catalog-heading">
+                <h2 id="catalog-title">{% if search_query %}Search results{% else %}Featured products{% endif %}</h2>
+                <p>{{ products|length }} items</p>
+                <a class="outline-button" href="{% url 'product_create' %}">+ New product</a>
+            </div>
+
+            {% include "partials/toasts.html" %}
+
+            <form class="search-box" action="{% url 'product_list' %}" method="get" role="search">
+                <label class="visually-hidden" for="product-search">Search products</label>
+                <input
+                    id="product-search"
+                    name="q"
+                    type="search"
+                    placeholder="Search products, details, or color"
+                    value="{{ search_query }}"
+                >
+                <button class="search-button" type="submit">Search</button>
+                {% if search_query %}
+                    <a class="clear-search" href="{% url 'product_list' %}">Clear</a>
+                {% endif %}
+            </form>
+
+            <div class="product-grid">
+                {% for product in products %}
+                    <article class="product-card">
+                        <div class="product-visual">
+                            {% if product.image %}
+                                <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% elif "Laptop" in product.name %}
+                                <span class="device laptop" aria-hidden="true"></span>
+                            {% elif "Smartphone" in product.name %}
+                                <span class="device phone" aria-hidden="true"></span>
+                            {% elif "Headphones" in product.name %}
+                                <span class="device headphones" aria-hidden="true"></span>
+                            {% elif "Smartwatch" in product.name %}
+                                <span class="device watch" aria-hidden="true"></span>
+                            {% else %}
+                                <span class="device tablet" aria-hidden="true"></span>
+                            {% endif %}
+                        </div>
+                        <div class="product-info">
+                            <p class="product-category">Nova Collection</p>
+                            <h3><a href="{% url 'product_detail' pk=product.pk %}">{{ product.name }}</a></h3>
+                            <p class="description">{{ product.description }}</p>
+                            <div class="product-footer">
+                                <div>
+                                    <p class="price">₦{{ product.price|floatformat:"2g" }}</p>
+                                    <p class="stock">{{ product.quantity }} in stock</p>
+                                </div>
+                                <div class="product-actions">
+                                    <form action="{% url 'add_to_cart' pk=product.pk %}" method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button class="add-button" type="submit" aria-label="Add {{ product.name }} to cart">
+                                            <span aria-hidden="true">+</span>
+                                        </button>
+                                    </form>
+                                    {% if user.is_authenticated %}
+                                        {% if product.pk in saved_product_ids %}
+                                            <form action="{% url 'remove_saved_item' product_id=product.pk %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                <button class="saved-toggle is-saved" type="submit" aria-label="Remove {{ product.name }} from saved items" title="Remove from saved items">
+                                                    <span aria-hidden="true">♥</span>
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <form action="{% url 'save_item' product_id=product.pk %}" method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                <button class="saved-toggle" type="submit" aria-label="Save {{ product.name }}" title="Save for later">
+                                                    <span aria-hidden="true">♡</span>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% else %}
+                                        <a class="saved-toggle" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Sign in to save {{ product.name }}" title="Sign in to save">
+                                            <span aria-hidden="true">♡</span>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="empty-state">
+                        {% if search_query %}
+                            No products match “{{ search_query }}”. Try another search.
+                        {% else %}
+                            No products yet. Create your first product.
+                        {% endif %}
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

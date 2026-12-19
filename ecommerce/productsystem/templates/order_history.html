@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My orders | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'product_list' %}"><span class="brand-mark">N</span><span>NOVA TECH</span></a>
+        <nav class="main-nav"><a href="{% url 'product_list' %}">Products</a><a href="{% url 'cart_detail' %}">Cart</a></nav>
+        <div class="account-links">
+            <span class="account-name">{{ user.username }}</span>
+            <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="account-button" type="submit">Sign out</button></form>
+        </div>
+    </header>
+    {% include "partials/toasts.html" %}
+    <main>
+        <section class="orders-shell">
+            <div class="orders-heading">
+                <div><p class="eyebrow">Your Nova purchases</p><h1>My orders</h1></div>
+                <a class="outline-button" href="{% url 'product_list' %}">Continue shopping</a>
+            </div>
+            {% if orders %}
+                <div class="order-list">
+                    {% for order in orders %}
+                        <a class="order-row" href="{% url 'order_detail' pk=order.pk %}">
+                            <div><span class="order-label">Order #{{ order.pk }}</span><span class="order-date">{{ order.created_at|date:"M j, Y · P" }}</span></div>
+                            <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                            <strong>₦{{ order.total|floatformat:"2g" }}</strong>
+                            <span class="order-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-cart">
+                    <h2>No orders yet</h2>
+                    <p>Your orders will appear here after checkout.</p>
+                    <a class="primary-button" href="{% url 'product_list' %}">Browse products</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

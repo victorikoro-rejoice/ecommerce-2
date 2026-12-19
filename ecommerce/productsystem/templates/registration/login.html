@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body class="auth-page">
+    {% include "partials/toasts.html" %}
+    <main class="auth-layout">
+        <section class="auth-showcase">
+            <a class="brand auth-brand" href="{% url 'product_list' %}">
+                <span class="brand-mark">N</span><span>NOVA TECH</span>
+            </a>
+            <div class="auth-message">
+                <p class="eyebrow">Good to have you back</p>
+                <h1>Great tech.<br>Right where<br>you left it.</h1>
+                <p>Sign in to pick up where you left off.</p>
+            </div>
+            <span class="auth-decoration" aria-hidden="true">N</span>
+        </section>
+        <section class="auth-panel">
+            <div class="auth-form-wrap">
+                <a class="auth-back" href="{% url 'product_list' %}">&larr; Back to store</a>
+                <p class="eyebrow">Your Nova account</p>
+                <h2>Welcome back</h2>
+                <p class="auth-subtitle">Enter your details to sign in.</p>
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    {% for field in form %}
+                        <div class="auth-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button class="primary-button auth-submit" type="submit">Sign in</button>
+                </form>
+                <p class="auth-forgot"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+                <p class="auth-switch">New to Nova? <a href="{% url 'signup' %}">Create an account</a></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

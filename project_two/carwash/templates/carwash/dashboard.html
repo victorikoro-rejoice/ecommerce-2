@@ -1,0 +1,214 @@
+{% extends "carwash/base.html" %}
+
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR BUSINESS AT A GLANCE</p>
+        <h1>Good day, {{ request.user.get_short_name|default:request.user.get_username }}.</h1>
+        <p class="heading-copy">Here’s how your wash station is doing today.</p>
+    </div>
+    <div class="today-chip"><span class="today-dot"></span>{{ today|date:"l, F j, Y" }}</div>
+</section>
+
+{% if setup_needed %}
+    <section class="setup-notice">
+        <span class="notice-icon" aria-hidden="true">!</span>
+        <div>
+            <strong>Set your service prices to get started</strong>
+            <p>Add prices and activate the services you offer. You can change them any time.</p>
+        </div>
+        <a class="button button-dark" href="{% url 'admin:carwash_service_changelist' %}">Set up services <span aria-hidden="true">↗</span></a>
+    </section>
+{% endif %}
+
+<section class="stats-grid" aria-label="Business summary">
+    <article class="stat-card stat-primary">
+        <div class="stat-top"><span>Total income</span><span class="stat-icon">↗</span></div>
+        <strong class="stat-value">{{ total_income|floatformat:2 }}</strong>
+        <span class="stat-caption">From paid washes · all time</span>
+        <div class="stat-accent" aria-hidden="true"></div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Today's income</span><span class="stat-icon stat-icon-green">◷</span></div>
+        <strong class="stat-value">{{ today_income|floatformat:2 }}</strong>
+        <span class="stat-caption">Paid washes today</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>This month's income</span><span class="stat-icon stat-icon-blue">▥</span></div>
+        <strong class="stat-value">{{ month_income|floatformat:2 }}</strong>
+        <span class="stat-caption">Paid washes this month</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Wash records</span><span class="stat-icon stat-icon-amber">◉</span></div>
+        <strong class="stat-value">{{ wash_count }}</strong>
+        <span class="stat-caption">{{ unpaid_count }} awaiting payment</span>
+    </article>
+</section>
+<p class="currency-note">Amounts use your local currency. Only paid washes are included in income totals.</p>
+
+<section class="service-pricing panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">YOUR PRICE LIST</p>
+            <h2>Services &amp; prices</h2>
+            <p>These rates are saved with each wash record.</p>
+        </div>
+        <a class="manage-link" href="{% url 'admin:carwash_service_changelist' %}">Edit price list <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="service-price-grid">
+        {% for service in services %}
+            <article class="service-price-card {% if not service.is_active or service.price is None %}service-price-inactive{% endif %}">
+                <span class="service-price-icon" aria-hidden="true">
+                    {% if service.category == "car" %}C{% elif service.category == "rug" %}R{% elif service.category == "tricycle" %}T{% elif service.category == "motorcycle" %}M{% else %}B{% endif %}
+                </span>
+                <div class="service-price-info">
+                    <strong>{{ service.name }}</strong>
+                    <span>{{ service.get_category_display }}{% if not service.is_active %} · Inactive{% endif %}</span>
+                </div>
+                {% if service.price is not None %}
+                    <strong class="service-price-value">{{ service.price|floatformat:2 }}</strong>
+                {% else %}
+                    <span class="service-price-unset">Set a price</span>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="service-price-empty">No services set up yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="workspace-grid">
+    <article class="panel record-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">QUICK ENTRY</p>
+                <h2>Record a wash</h2>
+                <p>Log a completed service and its payment.</p>
+            </div>
+            <span class="panel-heading-icon" aria-hidden="true">＋</span>
+        </div>
+
+        {% if form.fields.service.queryset %}
+            <form method="post" class="record-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="field">
+                    <label for="{{ form.service.id_for_label }}">Service</label>
+                    {{ form.service }}
+                    {{ form.service.errors }}
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="{{ form.customer_name.id_for_label }}">Customer name <span>OPTIONAL</span></label>
+                        {{ form.customer_name }}
+                        {{ form.customer_name.errors }}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.quantity.id_for_label }}">Quantity</label>
+                        {{ form.quantity }}
+                        {{ form.quantity.errors }}
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="{{ form.payment_status.id_for_label }}">Payment</label>
+                    {{ form.payment_status }}
+                    {{ form.payment_status.errors }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.notes.id_for_label }}">Notes <span>OPTIONAL</span></label>
+                    {{ form.notes }}
+                    {{ form.notes.errors }}
+                </div>
+                <button class="button button-dark button-wide" type="submit">Save wash record <span aria-hidden="true">→</span></button>
+                <p class="form-footnote">The current service price is saved with each wash.</p>
+            </form>
+        {% else %}
+            <div class="empty-form">
+                <span class="empty-illustration" aria-hidden="true">◈</span>
+                <strong>No priced services available</strong>
+                <p>Set a price and activate at least one service before recording washes.</p>
+                <a class="button button-dark button-wide" href="{% url 'admin:carwash_service_changelist' %}">Manage services <span aria-hidden="true">→</span></a>
+            </div>
+        {% endif %}
+    </article>
+
+    <article class="panel records-panel">
+        <div class="panel-heading records-heading">
+            <div>
+                <p class="eyebrow">SERVICE ACTIVITY</p>
+                <h2>Recent washes</h2>
+                <p>Every completed service, newest first.</p>
+            </div>
+            <span class="record-count">{{ page_obj.paginator.count }} total</span>
+        </div>
+
+        <form class="filter-form" method="get">
+            <label class="search-field">
+                <span class="visually-hidden">Search records</span>
+                <span aria-hidden="true">⌕</span>
+                <input type="search" name="q" value="{{ query }}" placeholder="Search customer or service">
+            </label>
+            <select name="payment" aria-label="Filter by payment">
+                <option value="">All payments</option>
+                <option value="paid" {% if payment_filter == "paid" %}selected{% endif %}>Paid</option>
+                <option value="pending" {% if payment_filter == "pending" %}selected{% endif %}>Unpaid</option>
+            </select>
+            <button class="button button-filter" type="submit">Filter</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>WASH / CUSTOMER</th>
+                        <th>DATE</th>
+                        <th>QTY</th>
+                        <th>AMOUNT</th>
+                        <th>PAYMENT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in page_obj %}
+                        <tr>
+                            <td>
+                                <span class="service-name">{{ record.service.name }}</span>
+                                <span class="customer-name">{% if record.customer_name %}{{ record.customer_name }}{% else %}Walk-in customer{% endif %}</span>
+                            </td>
+                            <td><span class="date-main">{{ record.washed_at|date:"M j, Y" }}</span><span class="date-time">{{ record.washed_at|time:"g:i A" }}</span></td>
+                            <td>{{ record.quantity }}</td>
+                            <td class="amount-cell">{{ record.total_price|floatformat:2 }}</td>
+                            <td><span class="status status-{{ record.payment_status }}">{{ record.get_payment_status_display }}</span></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td class="table-empty" colspan="5">{% if query or payment_filter %}No washes match those filters.{% else %}No wash records yet. Add the first one using the form.{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination" aria-label="Wash record pages">
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <div>
+                    {% if page_obj.has_previous %}
+                        <a href="?q={{ query|urlencode }}&payment={{ payment_filter }}&page={{ page_obj.previous_page_number }}">← Previous</a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a href="?q={{ query|urlencode }}&payment={{ payment_filter }}&page={{ page_obj.next_page_number }}">Next →</a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    </article>
+</section>
+
+<section class="services-strip">
+    <div class="services-strip-copy">
+        <span class="services-icon" aria-hidden="true">◈</span>
+        <div><strong>{{ active_service_count }} active services</strong><span>Update your service list and pricing</span></div>
+    </div>
+    <a class="manage-link" href="{% url 'admin:carwash_service_changelist' %}">Manage services <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}

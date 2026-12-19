@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete product | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    {% include "partials/toasts.html" %}
+    <main>
+        <section class="confirm-shell">
+            <p class="eyebrow">Confirm deletion</p>
+            <h1>Delete {{ product.name }}?</h1>
+            <p>This action cannot be undone.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button class="danger-button" type="submit">Delete product</button>
+                    <a class="secondary-button" href="{% url 'product_detail' pk=product.pk %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

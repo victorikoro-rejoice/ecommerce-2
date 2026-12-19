@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'product_list' %}"><span class="brand-mark">N</span><span>NOVA TECH</span></a>
+        <nav class="main-nav">
+            <a href="{% url 'product_list' %}">Products</a>
+            <a href="{% url 'product_create' %}">Add product</a>
+        </nav>
+        <a class="cart-button" href="{% url 'cart_detail' %}"><span class="cart-icon">Bag</span><span class="cart-count">{{ cart_count }}</span></a>
+        <div class="account-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">My orders</a>
+                <span class="account-name">{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="account-button" type="submit">Sign out</button></form>
+            {% else %}
+                <a href="{% url 'login' %}">Sign in</a><a class="account-signup" href="{% url 'signup' %}">Sign up</a>
+            {% endif %}
+        </div>
+    </header>
+    {% include "partials/toasts.html" %}
+    <main>
+        <section class="detail-layout">
+            <div class="detail-visual">
+                {% if product.image %}
+                    <img class="detail-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <span class="device tablet" aria-hidden="true"></span>
+                {% endif %}
+            </div>
+            <div class="detail-copy">
+                <p class="eyebrow">Nova Collection</p>
+                <h1>{{ product.name }}</h1>
+                <p class="detail-description">{{ product.description }}</p>
+                <dl class="product-specs">
+                    <div><dt>Price</dt><dd>₦{{ product.price|floatformat:"2g" }}</dd></div>
+                    <div><dt>Available</dt><dd>{{ product.quantity }}</dd></div>
+                    <div><dt>Color</dt><dd>{{ product.color }}</dd></div>
+                </dl>
+                <form action="{% url 'add_to_cart' pk=product.pk %}" method="post">
+                    {% csrf_token %}
+                    <button class="primary-button" type="submit">Add to cart</button>
+                </form>
+                {% if user.is_authenticated %}
+                    {% if is_saved %}
+                        <form action="{% url 'remove_saved_item' product_id=product.pk %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="secondary-button saved-detail-button" type="submit">Remove from saved items</button>
+                        </form>
+                    {% else %}
+                        <form action="{% url 'save_item' product_id=product.pk %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="secondary-button saved-detail-button" type="submit">Save for later</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <a class="secondary-button saved-detail-button" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Sign in to save</a>
+                {% endif %}
+                <div class="action-links">
+                    <a href="{% url 'product_edit' pk=product.pk %}">Edit product</a>
+                    <a class="danger-link" href="{% url 'product_delete' pk=product.pk %}">Delete product</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

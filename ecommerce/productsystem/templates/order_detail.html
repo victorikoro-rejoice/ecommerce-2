@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.pk }} | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'product_list' %}"><span class="brand-mark">N</span><span>NOVA TECH</span></a>
+        <nav class="main-nav"><a href="{% url 'product_list' %}">Products</a><a href="{% url 'order_history' %}">My orders</a></nav>
+        <a class="cart-button" href="{% url 'cart_detail' %}">Bag</a>
+    </header>
+    {% include "partials/toasts.html" %}
+    <main>
+        <section class="order-detail-shell">
+            <a class="auth-back" href="{% url 'order_history' %}">&larr; Back to orders</a>
+            <div class="orders-heading">
+                <div><p class="eyebrow">Placed {{ order.created_at|date:"M j, Y · P" }}</p><h1>Order #{{ order.pk }}</h1></div>
+                <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </div>
+            <div class="order-detail-grid">
+                <section class="order-lines">
+                    <h2>Items</h2>
+                    {% for item in order.items.all %}
+                        <div class="order-line">
+                            <div><strong>{{ item.product_name }}</strong><span>Qty {{ item.quantity }} · ₦{{ item.unit_price|floatformat:"2g" }} each</span></div>
+                            <strong>₦{{ item.subtotal|floatformat:"2g" }}</strong>
+                        </div>
+                    {% endfor %}
+                    <div class="summary-total"><span>Order total</span><strong>₦{{ order.total|floatformat:"2g" }}</strong></div>
+                </section>
+                <aside class="delivery-card">
+                    <h2>Delivery details</h2>
+                    <p>{{ order.full_name }}</p>
+                    <p>{{ order.shipping_address }}<br>{{ order.city }}{% if order.postal_code %}, {{ order.postal_code }}{% endif %}</p>
+                    <p>{{ order.phone }}<br>{{ order.email }}</p>
+                    <p class="payment-note">Payment is not collected online. Our team will arrange payment separately.</p>
+                </aside>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

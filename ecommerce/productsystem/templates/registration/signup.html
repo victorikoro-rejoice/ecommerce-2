@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body class="auth-page">
+    {% include "partials/toasts.html" %}
+    <main class="auth-layout">
+        <section class="auth-showcase">
+            <a class="brand auth-brand" href="{% url 'product_list' %}">
+                <span class="brand-mark">N</span><span>NOVA TECH</span>
+            </a>
+            <div class="auth-message">
+                <p class="eyebrow">Make it yours</p>
+                <h1>Your next<br>favorite thing<br>starts here.</h1>
+                <p>Create an account and explore the Nova collection.</p>
+            </div>
+            <span class="auth-decoration" aria-hidden="true">N</span>
+        </section>
+        <section class="auth-panel">
+            <div class="auth-form-wrap">
+                <a class="auth-back" href="{% url 'product_list' %}">&larr; Back to store</a>
+                <p class="eyebrow">Join Nova Tech</p>
+                <h2>Create account</h2>
+                <p class="auth-subtitle">A few details and you're all set.</p>
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    {% if form.non_field_errors %}
+                        <div class="auth-errors">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="auth-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<small class="auth-help">{{ field.help_text|safe }}</small>{% endif %}
+                            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button class="primary-button auth-submit" type="submit">Create account</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

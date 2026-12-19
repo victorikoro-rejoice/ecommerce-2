@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Overview{% endblock %} · Jetab Carwash</title>
+    <link rel="stylesheet" href="{% static 'carwash/dashboard.css' %}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'carwash:dashboard' %}">
+                <span class="brand-mark">W</span>
+                <span><strong>Jetab Carwash</strong><small>WASH ADMIN</small></span>
+            </a>
+            <div class="sidebar-label">WORKSPACE</div>
+            <a class="side-link is-active" href="{% url 'carwash:dashboard' %}">
+                <span class="nav-icon">▦</span> Overview
+            </a>
+            <a class="side-link" href="{% url 'admin:carwash_service_changelist' %}">
+                <span class="nav-icon">◈</span> Services &amp; prices
+            </a>
+            <a class="side-link" href="{% url 'admin:carwash_washrecord_changelist' %}">
+                <span class="nav-icon">☷</span> Wash records
+            </a>
+            <div class="sidebar-bottom">
+                <span class="online-dot"></span>
+                <span>Signed in as <strong>{{ request.user.get_username }}</strong></span>
+                <a href="{% url 'admin:logout' %}" class="logout-link">Log out</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">Workspace /</span>
+                    <strong>{% block page_name %}Overview{% endblock %}</strong>
+                </div>
+                <a class="topbar-link" href="{% url 'admin:index' %}">Admin settings <span aria-hidden="true">↗</span></a>
+            </header>
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+            <footer class="page-footer">Jetab Carwash · Daily wash operations and income tracking</footer>
+        </main>
+    </div>
+</body>
+</html>

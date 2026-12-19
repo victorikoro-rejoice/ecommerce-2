@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your cart | Nova Tech</title>
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'product_list' %}"><span class="brand-mark">N</span><span>NOVA TECH</span></a>
+        <nav class="main-nav"><a href="{% url 'product_list' %}">Products</a><a href="{% url 'product_create' %}">Add product</a></nav>
+        <span class="cart-button"><span class="cart-icon">Bag</span><span class="cart-count">{{ cart_count }}</span></span>
+        <div class="account-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_history' %}">My orders</a>
+                <span class="account-name">{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="account-button" type="submit">Sign out</button></form>
+            {% else %}
+                <a href="{% url 'login' %}">Sign in</a><a class="account-signup" href="{% url 'signup' %}">Sign up</a>
+            {% endif %}
+        </div>
+    </header>
+    {% include "partials/toasts.html" %}
+    <main>
+        <section class="cart-shell">
+            <div class="catalog-heading"><h1>Your cart</h1><p>{{ cart_count }} items</p></div>
+            {% if items %}
+                <div class="cart-items">
+                    {% for item in items %}
+                        <article class="cart-item">
+                            <div class="cart-product-thumb">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                {% else %}
+                                    <span class="cart-placeholder" aria-hidden="true">{{ item.product.name|first|upper }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="product-category">Nova Collection</p>
+                                <h2><a href="{% url 'product_detail' pk=item.product.pk %}">{{ item.product.name }}</a></h2>
+                                <p>₦{{ item.product.price|floatformat:"2g" }} each</p>
+                            </div>
+                            <form action="{% url 'update_cart' pk=item.product.pk %}" method="post" class="cart-controls">
+                                {% csrf_token %}
+                                <button name="action" value="decrease" type="submit">-</button>
+                                <span>{{ item.quantity }}</span>
+                                <button name="action" value="increase" type="submit">+</button>
+                                <button class="remove-button" name="action" value="remove" type="submit">Remove</button>
+                            </form>
+                            <strong>₦{{ item.subtotal|floatformat:"2g" }}</strong>
+                        </article>
+                    {% endfor %}
+                </div>
+                <div class="cart-total"><span>Total</span><strong>₦{{ total|floatformat:"2g" }}</strong></div>
+                {% if user.is_authenticated %}
+                    <a class="primary-button checkout-button" href="{% url 'checkout' %}">Continue to checkout</a>
+                {% else %}
+                    <a class="primary-button checkout-button" href="{% url 'login' %}?next={% url 'checkout' %}">Sign in to checkout</a>
+                {% endif %}
+            {% else %}
+                <div class="empty-cart">
+                    <h2>Your cart is empty</h2>
+                    <a class="primary-button" href="{% url 'product_list' %}">Browse products</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
